@@ -61,8 +61,11 @@
         </details>
         <details id="pads-setup">
           <summary>Controllers &amp; transmitters</summary>
-          <p class="hint">Any gamepad, joystick or RC transmitter in USB joystick mode. Plug it in, move a stick, then pick it here.
-            Setups are remembered per device in this browser.</p>
+          <p class="hint">Any gamepad, joystick or RC transmitter in USB joystick mode (EdgeTX radios like the Radiomaster Pocket:
+            pick "USB Joystick" on the radio). Setups are remembered per device in this browser.</p>
+          <button id="pad-wizard" class="primary wz-launch">Set up a controller…</button>
+          <div class="wz-row"><button id="pad-keys1">Keyboard keys P1…</button><button id="pad-keys2">Keyboard keys P2…</button></div>
+          <p class="hint"><b>Manual</b> (or fine-tune a setup):</p>
           <label>Device <select id="pad-device"></select></label>
           <div id="pad-none" hidden><button id="pad-create">Set up this device</button>
             <span class="hint">Without a setup, standard gamepads use the default layout (Controls below).</span></div>
@@ -143,6 +146,9 @@
         </div>
         <div id="ws-status" class="hint"></div>
         <p class="hint">Changed the CAD? Export it again under the same file name and load it: tags, materials and settings carry over by part name.</p>
+        <p class="hint">Using an AI assistant (Claude, Codex, Cursor…)? Point it at
+          <a href="https://github.com/BoelaDW/botsim/blob/main/AGENTS.md" target="_blank" rel="noopener">AGENTS.md</a>:
+          it has the steps to turn your CAD into a robot file without clicking through this page.</p>
 
         <h3>2. Orientation</h3>
         <p class="hint">Turn the model until its front faces the green FRONT arrow and it sits on the grid.</p>

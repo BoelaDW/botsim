@@ -4,9 +4,10 @@ import { EXAMPLES } from './config';
 import { busy, done, paint, readFile } from './busy';
 import { fetchBot, Gallery } from './gallery';
 import { setupTouch, touch } from './touch';
-import { profileFor, readProfile, type Profile } from './controllers';
+import { actionHeld, keyBinds, profileFor, type Action, type KeyGlobal } from './controllers';
 import { setupPadPanel } from './padsetup';
-import { AI, clearPresses, feel, gamepads, Human, padEdge, resetFeel, saveFeel, takePress, type Driver } from './input';
+import { wizardOpen } from './padwizard';
+import { AI, clearPresses, feel, gamepads, Human, resetFeel, saveFeel, takePress, type Driver } from './input';
 import { ArenaView } from './render';
 import { loadBot } from './robotfile';
 import { getMujoco, Sim } from './sim';
@@ -165,35 +166,34 @@ const workshop: Workshop = !hasWebGL ? ({ active: false, resize() {}, loadFiles(
 const perf = { slow: 0, simT: 0, wallT: 0, steps: 0, stepMs: 0, frames: 0, fpsT: performance.now(), fps: 0, hudT: 0 };
 let last = performance.now();
 
+const anyKey = (k: KeyGlobal) => keyBinds.global[k].some((c) => takePress(c));
+const actWas = new Map<string, boolean>();
+/** A controller shortcut: true on the frame it goes down (works for buttons and switches). */
+function padAction(pad: Gamepad, a: Action): boolean {
+  const on = actionHeld(pad, profileFor(pad), a), k = pad.index + a, was = actWas.get(k) ?? false;
+  actWas.set(k, on);
+  return on && !was;
+}
+
 function globalKeys() {
-  if (takePress('Escape')) showSetup($('setup').classList.contains('hidden'));
+  if (wizardOpen()) { clearPresses(); return; }                       // the setup wizard has the keyboard
+  if (anyKey('menu')) showSetup($('setup').classList.contains('hidden'));
   if (!$('setup').classList.contains('hidden') && takePress('Enter')) { startMatch(); return; }
   const s = sim;
   if (!s || starting) return;
   // a reset rebuilds the match asynchronously (sim is null meanwhile): nothing else may run this frame
-  if (takePress('KeyR')) { startMatch(); return; }
-  if (takePress('KeyP')) paused = !paused;
-  if (takePress('KeyC')) view.follow = (view.follow + 1) % (s.bots.length + 1);
-  if (takePress('KeyF')) flip(0);
-  if (takePress('KeyG')) flip(1);
+  if (anyKey('reset')) { startMatch(); return; }
+  if (anyKey('pause')) paused = !paused;
+  if (anyKey('camera')) view.follow = (view.follow + 1) % (s.bots.length + 1);
+  if (keyBinds[1].flip.some((c) => takePress(c))) flip(0);
+  if (keyBinds[2].flip.some((c) => takePress(c))) flip(1);
   for (const [slot, pad] of gamepads().entries()) {
-    const prof = profileFor(pad);
-    if (prof?.map.flip ? padFlip(pad, prof) : false) flip(slot);
-    if (prof?.kind === 'transmitter') continue;                      // its switches sit on the buttons below
-    if (padEdge(pad, 0)) { startMatch(); return; }                   // A
-    if (!prof?.map.flip && padEdge(pad, 1)) flip(slot);              // B
-    if (padEdge(pad, 3)) view.follow = (view.follow + 1) % (s.bots.length + 1);   // Y
-    if (padEdge(pad, 8)) paused = !paused;                           // Back / Share
-    if (padEdge(pad, 9)) showSetup($('setup').classList.contains('hidden'));   // Start / Options
+    if (padAction(pad, 'flip')) flip(slot);
+    if (padAction(pad, 'reset')) { startMatch(); return; }
+    if (padAction(pad, 'camera')) view.follow = (view.follow + 1) % (s.bots.length + 1);
+    if (padAction(pad, 'pause')) paused = !paused;
+    if (padAction(pad, 'menu')) showSetup($('setup').classList.contains('hidden'));
   }
-}
-
-const flipWas = new Map<number, boolean>();
-/** A mapped self-right control: true on the frame it switches on. */
-function padFlip(pad: Gamepad, prof: Profile): boolean {
-  const on = readProfile(pad, prof).flip, was = flipWas.get(pad.index) ?? false;
-  flipWas.set(pad.index, on);
-  return on && !was;
 }
 
 function flip(i: number) {
@@ -209,7 +209,7 @@ function frame(now: number) {
   if (page !== 'arena') return;
   globalKeys();
   $('paused').hidden = !paused || !sim;
-  if (sim && !paused) {
+  if (sim && !paused && !wizardOpen()) {
     const d = sim.d;
     const v = { qpos: d.qpos, qvel: d.qvel, xpos: d.xpos, xmat: d.xmat };
     const cmds = sim.bots.map((b, i) => drivers[i].controls(b, sim!.bots[1 - i] ?? null, v, dt));

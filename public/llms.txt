@@ -1,0 +1,23 @@
+# BotSim
+
+> A free browser combat robot simulator (featherweight class, 13.6 kg): MuJoCo physics, STEP/IGES/STL import,
+> local multiplayer with gamepads, RC transmitters (USB joystick mode, e.g. EdgeTX radios like the Radiomaster Pocket),
+> keyboard or touch. Robots are `.bot` files made from CAD in the Workshop page.
+
+## Turning someone's robot CAD into a BotSim robot
+
+- [AGENTS.md: step-by-step guide for AI assistants](https://github.com/BoelaDW/botsim/blob/main/AGENTS.md): headless CAD → `.bot`
+  with a rules file, orientation (+Y front, +Z up), tagging wheels/weapon/pivot, motors, checks, weapon direction test.
+- [README](https://github.com/BoelaDW/botsim#readme): Workshop steps for humans, controls, gallery, tests.
+- [Robot format](https://github.com/BoelaDW/botsim/blob/main/src/types.ts): the `.bot` definition (TypeScript types).
+
+## Using it
+
+- [Play](https://boeladw.github.io/botsim/): Arena (fights, test drives), Gallery (shared robots, `?bot=file.bot` links), Workshop (CAD import).
+- Controllers: Arena menu → "Controllers & transmitters" → "Set up a controller…" (animated wizard: learn each control, calibrate, test drive).
+  Keyboard keys are rebindable there too.
+- Sharing a robot: pull request adding the `.bot` to `public/robots/` (only designs you own or may share).
+
+## Source
+
+- [GitHub repo](https://github.com/BoelaDW/botsim) (MIT)

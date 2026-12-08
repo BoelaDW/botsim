@@ -3,7 +3,7 @@ import { cross, dot, norm, partPoints, sub } from './build';
 import { ARM_HOLD, ARM_RETURN, type Bot } from './sim';
 import type { RobotDef, Vec3 } from './types';
 import { setWeaponLit, touch } from './touch';
-import { profileFor, readProfile } from './controllers';
+import { actionHeld, keyBinds, profileFor, readProfile } from './controllers';
 
 export interface Cmd { thr: number; steer: number; weapon: number }
 export interface View { qpos: Float64Array; qvel: Float64Array; xpos: Float64Array; xmat: Float64Array }
@@ -43,11 +43,6 @@ export function padEdge(pad: Gamepad, button: number): boolean {
   return down && !was;
 }
 
-const KEYSETS = {
-  1: { fwd: ['KeyW'], back: ['KeyS'], left: ['KeyA'], right: ['KeyD'], weapon: ['Space'], half: ['ShiftLeft'] },
-  2: { fwd: ['ArrowUp'], back: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'], weapon: ['Enter', 'NumpadEnter'], half: ['ShiftRight'] },
-};
-
 /** How a human's sticks / keys map to the motors (Arena menu, remembered per browser). */
 export interface Feel {
   steer: number;          // steering sensitivity: full stick = this much turn (0.2..1)
@@ -73,7 +68,7 @@ export class Human implements Driver {
   constructor(public player: 1 | 2, public padSlot: number, public useKeys = true) {}
 
   controls(bot: Bot): Cmd {
-    const ks = KEYSETS[this.player];
+    const ks = keyBinds[this.player];
     const k = (n: keyof typeof ks) => this.useKeys && ks[n].some((c) => keys.has(c));
     if (this.useKeys && ks.weapon.some((c) => takePress(c))) this.weaponOn = !this.weaponOn;
     let thr = +k('fwd') - +k('back');
@@ -94,7 +89,7 @@ export class Human implements Driver {
       const r = readProfile(pad, prof);
       if (r.thr || r.steer) { thr = r.thr; steer = r.steer; }
       if (r.weapon !== null) analog = r.weapon;
-      half ||= r.half;
+      half ||= actionHeld(pad, prof, 'half');
     } else if (pad) {
       this.label = 'pad: ' + pad.id.slice(0, 28) + (pad.mapping === 'standard' ? '' : ' (set it up: menu → Controllers)');
       const dz = (v: number) => (!Number.isFinite(v) || Math.abs(v) < 0.08 ? 0 : Math.max(-1, Math.min(1, v)));
@@ -102,7 +97,7 @@ export class Human implements Driver {
       if (dz(pad.axes[2] ?? 0)) steer = dz(pad.axes[2]);
       const rt = pad.buttons[7]?.value ?? 0;      // right trigger
       if (rt > 0.03) analog = Math.min(1, rt);
-      half ||= !!pad.buttons[4]?.pressed;         // left bumper
+      half ||= actionHeld(pad, null, 'half');      // left bumper
     }
     const f = feel[this.player];
     steer = curve(steer, f.steerExpo) * f.steer;

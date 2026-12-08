@@ -1,9 +1,10 @@
 // Arena menu: "Controllers & transmitters" panel. Live view of the device, Learn per control, calibration.
 import {
-  applyCalibration, deleteProfile, detectMove, FUNC_INFO, newProfile, profileFor, readProfile,
+  applyCalibration, deleteProfile, detectMove, FUNC_INFO, looksLikeTransmitter, newProfile, profileFor, readProfile,
   saveProfile, snapshot, type Func, type Profile, type Source,
 } from './controllers';
 import { gamepads } from './input';
+import { openWizard } from './padwizard';
 import { esc } from './util';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -17,9 +18,6 @@ const pad = () => gamepads().find((g) => g.id === padId) ?? null;
 const save = () => { if (prof && padId) saveProfile(padId, prof); };
 const srcText = (s?: Source) => !s ? '—' : s.type === 'button' ? `button ${s.i}` : `axis ${s.i}${s.rev ? ' (reversed)' : ''}`;
 
-function looksLikeTransmitter(g: Gamepad) {
-  return g.mapping !== 'standard' || /radiomaster|frsky|flysky|jumper|edgetx|opentx|taranis|betafpv|tbs|simulator|rc |joystick/i.test(g.id);
-}
 
 function devices() {
   const sel = $('pad-device') as HTMLSelectElement, pads = gamepads();
@@ -48,7 +46,7 @@ function renderMap() {
   ($('pad-kind') as HTMLSelectElement).value = prof.kind;
   ($('pad-mix') as HTMLSelectElement).value = prof.mix;
   ($('pad-dz') as HTMLInputElement).value = String(Math.round(prof.deadzone * 100));
-  const used: Func[] = prof.mix === 'tank' ? ['left', 'right', 'weapon', 'half', 'flip'] : ['thr', 'steer', 'weapon', 'half', 'flip'];
+  const used: Func[] = [...(prof.mix === 'tank' ? ['left', 'right'] as Func[] : ['thr', 'steer'] as Func[]), 'weapon', 'half', 'flip', 'reset', 'camera', 'pause', 'menu'];
   $('pad-map').innerHTML = used.map((f) => {
     const s = prof!.map[f];
     return `<tr><td>${FUNC_INFO[f].label}</td><td class="src">${learning?.f === f ? '<b>' + FUNC_INFO[f].ask + '…</b>' : srcText(s)}</td>
@@ -116,6 +114,10 @@ export function setupPadPanel() {
     else { applyCalibration(prof, calib.lo, calib.hi, [...g.axes]); calib = null; save(); }
     renderMap();
   });
+  $('pad-wizard').addEventListener('click', () => openWizard(padId || undefined));
+  $('pad-keys1').addEventListener('click', () => openWizard('keys1'));
+  $('pad-keys2').addEventListener('click', () => openWizard('keys2'));
+  document.addEventListener('botsim-pads-changed', () => { ($('pad-device') as HTMLSelectElement).dataset.ids = ''; const id = padId; padId = ''; pick(id); });
   const loop = () => { tick(); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }

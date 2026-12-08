@@ -102,6 +102,15 @@ SAVE=testfiles npm run stress -- testfiles/myrobot.json "My Hammer"
 Only if the user owns the design or its licence allows it: add the `.bot` to `public/robots/` in a pull
 request (README → Robot gallery). The **Check gallery robots** workflow validates it.
 
+## Helping someone set up a controller or transmitter
+
+Controllers are set up in the browser, so you can't do it for them. Point them to Arena menu → **Controllers &
+transmitters** → **Set up a controller…** (it walks through device, layout, learning each control, calibration
+and a test drive), or **Keyboard keys P1… / P2…** for keys. EdgeTX radios (Radiomaster Pocket, Boxer, Zorro, Jumper, TX16S…)
+must be in **USB Joystick** mode, and their switches need a mix onto channel 5 or higher before the browser sees them
+(README → "Setting up controllers"). Profiles live in the browser's localStorage (`botsim.pads`, `botsim.keys`); the
+mapping logic is `src/controllers.ts`.
+
 ## Repo rules for agents
 
 - `testfiles/` is private and git-ignored. Keep CAD and rule files there.

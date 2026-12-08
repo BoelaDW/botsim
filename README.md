@@ -45,15 +45,33 @@ npm run dev          # opens on http://localhost:5173 (and prints a LAN address 
 
 First pad = P1, second pad = P2. Browsers only report a pad after one of its buttons is pressed.
 
-### RC transmitters and other controllers
+### Setting up controllers, transmitters and keys
 
-Drive with your real radio: most transmitters work as a USB joystick (EdgeTX/OpenTX radios: plug in USB and
-pick **Joystick**; others through a USB simulator dongle in the trainer port). Any other joystick or gamepad works
-the same way. In the Arena menu open **Controllers & transmitters** and pick the device. Press **Set up this
-device**, then **Learn** each control and move it as asked: drive, steer (or left/right side for **tank** mixing),
-weapon (switch, knob or throttle stick), half speed and self-right. Then **Calibrate**: move everything to both
-ends, let the sticks centre, press **Done**. Live bars show the raw channels and what the robot will get. Setups
-are saved per device in the browser. A transmitter's switches don't trigger the gamepad shortcuts (reset, pause…).
+Arena menu → **Controllers & transmitters** → **Set up a controller…** opens an animated setup wizard:
+
+1. **Pick the device.** Plug it in and move a stick or press a button; browsers only show a controller after that.
+2. **Pick how you drive:** one stick, two sticks (drive on one, steer on the other), or tank (one stick per side).
+3. **Learn each control:** the wizard shows which stick, switch or button to move; just move yours. Drive, steer,
+   weapon (trigger, switch, knob or throttle stick), and optionally half speed, self-right, reset, camera, pause and menu.
+   Directions are picked up from how you move it, so a channel that reads backwards is reversed for you.
+4. **Calibrate:** move everything to its ends, let the sticks centre. Off-centre or short-travel sticks then still give full range.
+5. **Test drive** a little robot on screen, flip any direction that's wrong, and save.
+
+Setups are saved per device in this browser. **Keyboard keys P1… / P2…** rebind the keys the same way (press the key
+you want for each action). The rows under **Manual** show every raw axis and button live and let you fine-tune a setup.
+
+**Radiomaster Pocket and other EdgeTX / OpenTX radios:**
+- Plug the radio into the PC with USB-C and pick **USB Joystick (HID)** on the radio. To make that the default, set
+  USB mode to Joystick in the radio's settings.
+- The radio sends the selected model's channel outputs: sticks are channels 1–4. **Switches only appear once a mix puts them
+  on a channel** (Model → Mixes: CH5 = SA, CH6 = SB, …).
+- In classic joystick mode, channels 1–8 are axes and the rest are buttons. If the browser doesn't see the radio, flip
+  a switch that's on channel 9 or higher.
+- The Pocket's left stick is a throttle that doesn't spring back: use it for the weapon and drive with the right stick.
+- The wizard recognises EdgeTX radios and shows these tips.
+
+Other transmitters work through a USB simulator dongle in the trainer port. A transmitter's switches never trigger the
+gamepad shortcuts (reset, pause…) unless you map them to those.
 
 ## Importing a robot (Workshop)
 
@@ -130,7 +148,8 @@ Keep rules for your own robots in `testfiles/` (not in git).
 | `src/sim.ts` | MuJoCo world, DC motor + ESC model, per-robot state |
 | `src/input.ts` | keyboard / gamepad drivers and the AI |
 | `src/controllers.ts` | controller / transmitter profiles: learn, calibrate, mixing |
-| `src/padsetup.ts` | the Arena menu's controller setup panel |
+| `src/padsetup.ts` | the Arena menu's controller panel (manual mapping, live channels) |
+| `src/padwizard.ts` | the animated controller / keyboard setup wizard |
 | `src/render.ts` | Three.js arena |
 | `src/importer.ts` | CAD parts + tags → robot definition (wheel / weapon axis detection, mass) |
 | `src/workshop.ts` | Workshop page |

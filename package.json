@@ -17,7 +17,8 @@
     "fuzz": "rolldown tests/fuzz.ts --format esm --platform node --external @mujoco/mujoco --file tests/.out/fuzz.mjs && node tests/.out/fuzz.mjs",
     "torture": "rolldown tests/torture.ts --format esm --platform node --external @mujoco/mujoco --file tests/.out/torture.mjs && node tests/.out/torture.mjs",
     "league": "rolldown tests/league.ts --format esm --platform node --external @mujoco/mujoco --file tests/.out/league.mjs && node tests/.out/league.mjs",
-    "examples": "node scripts/examples.mjs"
+    "examples": "node scripts/examples.mjs",
+    "test:pads": "rolldown tests/controllers.ts --format esm --platform node --file tests/.out/controllers.mjs && node tests/.out/controllers.mjs"
   },
   "dependencies": {
     "@mujoco/mujoco": "3.16.0",

@@ -4,6 +4,8 @@ import { EXAMPLES } from './config';
 import { busy, done, paint, readFile } from './busy';
 import { fetchBot, Gallery } from './gallery';
 import { setupTouch, touch } from './touch';
+import { profileFor, readProfile, type Profile } from './controllers';
+import { setupPadPanel } from './padsetup';
 import { AI, clearPresses, feel, gamepads, Human, padEdge, resetFeel, saveFeel, takePress, type Driver } from './input';
 import { ArenaView } from './render';
 import { loadBot } from './robotfile';
@@ -175,12 +177,23 @@ function globalKeys() {
   if (takePress('KeyF')) flip(0);
   if (takePress('KeyG')) flip(1);
   for (const [slot, pad] of gamepads().entries()) {
+    const prof = profileFor(pad);
+    if (prof?.map.flip ? padFlip(pad, prof) : false) flip(slot);
+    if (prof?.kind === 'transmitter') continue;                      // its switches sit on the buttons below
     if (padEdge(pad, 0)) { startMatch(); return; }                   // A
-    if (padEdge(pad, 1)) flip(slot);                                 // B
+    if (!prof?.map.flip && padEdge(pad, 1)) flip(slot);              // B
     if (padEdge(pad, 3)) view.follow = (view.follow + 1) % (s.bots.length + 1);   // Y
     if (padEdge(pad, 8)) paused = !paused;                           // Back / Share
     if (padEdge(pad, 9)) showSetup($('setup').classList.contains('hidden'));   // Start / Options
   }
+}
+
+const flipWas = new Map<number, boolean>();
+/** A mapped self-right control: true on the frame it switches on. */
+function padFlip(pad: Gamepad, prof: Profile): boolean {
+  const on = readProfile(pad, prof).flip, was = flipWas.get(pad.index) ?? false;
+  flipWas.set(pad.index, on);
+  return on && !was;
 }
 
 function flip(i: number) {
@@ -292,6 +305,7 @@ const showFeel = () => {
 for (const el of feelInputs) el.addEventListener('input', () => { feel[+el.dataset.p! as 1 | 2][el.dataset.k as 'steer'] = +el.value / 100; saveFeel(); showFeel(); });
 $('feel-reset').addEventListener('click', () => { resetFeel(1); resetFeel(2); saveFeel(); showFeel(); });
 showFeel();
+setupPadPanel();
 
 // ---------------------------------------------------------------- boot
 fillRobotLists(0, 1);

@@ -3,6 +3,7 @@ import { cross, dot, norm, partPoints, sub } from './build';
 import { ARM_HOLD, ARM_RETURN, type Bot } from './sim';
 import type { RobotDef, Vec3 } from './types';
 import { setWeaponLit, touch } from './touch';
+import { profileFor, readProfile } from './controllers';
 
 export interface Cmd { thr: number; steer: number; weapon: number }
 export interface View { qpos: Float64Array; qvel: Float64Array; xpos: Float64Array; xmat: Float64Array }
@@ -87,8 +88,15 @@ export class Human implements Driver {
     let analog: number | null = null;
     const pad = gamepads()[this.padSlot];
     this.label = this.player === 1 && touch.active ? 'touch' : this.useKeys ? 'keys' : 'waiting for pad';
-    if (pad) {
-      this.label = 'pad: ' + pad.id.slice(0, 28) + (pad.mapping === 'standard' ? '' : ' (non-standard mapping!)');
+    const prof = pad ? profileFor(pad) : null;
+    if (pad && prof) {                             // remapped gamepad / RC transmitter (Arena menu → Controllers)
+      this.label = (prof.kind === 'transmitter' ? 'tx: ' : 'pad: ') + pad.id.slice(0, 28);
+      const r = readProfile(pad, prof);
+      if (r.thr || r.steer) { thr = r.thr; steer = r.steer; }
+      if (r.weapon !== null) analog = r.weapon;
+      half ||= r.half;
+    } else if (pad) {
+      this.label = 'pad: ' + pad.id.slice(0, 28) + (pad.mapping === 'standard' ? '' : ' (set it up: menu → Controllers)');
       const dz = (v: number) => (!Number.isFinite(v) || Math.abs(v) < 0.08 ? 0 : Math.max(-1, Math.min(1, v)));
       if (dz(pad.axes[1] ?? 0)) thr = -dz(pad.axes[1]);
       if (dz(pad.axes[2] ?? 0)) steer = dz(pad.axes[2]);

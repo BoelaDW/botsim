@@ -45,7 +45,20 @@ npm run dev          # opens on http://localhost:5173 (and prints a LAN address 
 
 First pad = P1, second pad = P2. Browsers only report a pad after one of its buttons is pressed.
 
+### RC transmitters and other controllers
+
+Drive with your real radio: most transmitters work as a USB joystick (EdgeTX/OpenTX radios: plug in USB and
+pick **Joystick**; others through a USB simulator dongle in the trainer port). Any other joystick or gamepad works
+the same way. In the Arena menu open **Controllers & transmitters** and pick the device. Press **Set up this
+device**, then **Learn** each control and move it as asked: drive, steer (or left/right side for **tank** mixing),
+weapon (switch, knob or throttle stick), half speed and self-right. Then **Calibrate**: move everything to both
+ends, let the sticks centre, press **Done**. Live bars show the raw channels and what the robot will get. Setups
+are saved per device in the browser. A transmitter's switches don't trigger the gamepad shortcuts (reset, pause…).
+
 ## Importing a robot (Workshop)
+
+**AI assistants:** to set up someone's CAD without the browser, follow [`AGENTS.md`](AGENTS.md).
+
 
 1. Export your assembly as **STEP** (FreeCAD: select the assembly → File → Export → STEP).
 2. Drop it on the Workshop view. Turn it with the X/Y/Z buttons until the front faces the green **FRONT** arrow.
@@ -97,6 +110,7 @@ npm test              # headless: every built-in robot drives / spins up / stays
 npm run fuzz          # broken files, corrupted robots, silly Workshop settings: rejected cleanly or simulated without NaNs
 npm run league        # every arena robot fights every other (AI vs AI), scored on damage / control / aggression
 npm run torture       # physics extremes, every pairing at 0.5 / 0.1 ms steps, a 5-minute fight, 500 build/teardowns
+npm run test:pads     # controller / transmitter mapping maths
 npm run validate      # the gallery check (public/robots/*.bot, or files given as arguments)
 npm run stress -- tests/synth.json        # import STEP robots by rules, drive them, fight every built-in, flag blow-ups
 ```
@@ -115,6 +129,8 @@ Keep rules for your own robots in `testfiles/` (not in git).
 | `src/build.ts` | robot definition → MuJoCo XML |
 | `src/sim.ts` | MuJoCo world, DC motor + ESC model, per-robot state |
 | `src/input.ts` | keyboard / gamepad drivers and the AI |
+| `src/controllers.ts` | controller / transmitter profiles: learn, calibrate, mixing |
+| `src/padsetup.ts` | the Arena menu's controller setup panel |
 | `src/render.ts` | Three.js arena |
 | `src/importer.ts` | CAD parts + tags → robot definition (wheel / weapon axis detection, mass) |
 | `src/workshop.ts` | Workshop page |

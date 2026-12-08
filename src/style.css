@@ -166,3 +166,18 @@ body.touch button, body.touch select { touch-action: manipulation; }
 .feel-grid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 4px 8px; align-items: center; margin: 6px 0; font-size: 12px; }
 .feel-grid input[type=range] { width: 100%; padding: 0; }
 #feel button { margin-top: 4px; }
+
+/* controller setup */
+#pad-map td { vertical-align: middle; }
+#pad-map td.src { color: var(--muted); }
+#pad-map button { padding: 1px 6px; }
+#pad-edit > button, #pad-none button { margin: 4px 4px 4px 0; }
+.pad-live { font-size: 11px; font-variant-numeric: tabular-nums; margin-top: 6px; }
+.pad-live > div { display: flex; align-items: center; gap: 6px; margin: 1px 0; }
+.pbar { position: relative; display: inline-block; width: 90px; height: 8px; background: #232730; border: 1px solid var(--line); border-radius: 3px; }
+.pbar i { position: absolute; top: 0; bottom: 0; background: var(--accent); }
+.pbar.c::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; border-left: 1px solid var(--muted); }
+.pout { flex-wrap: wrap; padding-bottom: 4px; border-bottom: 1px solid var(--line); margin-bottom: 4px !important; }
+.pbtns { flex-wrap: wrap; }
+.pbtns span { min-width: 18px; text-align: center; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); }
+.pbtns span.on { background: var(--accent); color: #000; }

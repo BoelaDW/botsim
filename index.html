@@ -59,6 +59,25 @@
           <div id="feel-values" class="hint"></div>
           <button id="feel-reset">Reset to defaults</button>
         </details>
+        <details id="pads-setup">
+          <summary>Controllers &amp; transmitters</summary>
+          <p class="hint">Any gamepad, joystick or RC transmitter in USB joystick mode. Plug it in, move a stick, then pick it here.
+            Setups are remembered per device in this browser.</p>
+          <label>Device <select id="pad-device"></select></label>
+          <div id="pad-none" hidden><button id="pad-create">Set up this device</button>
+            <span class="hint">Without a setup, standard gamepads use the default layout (Controls below).</span></div>
+          <div id="pad-edit" hidden>
+            <label>Type <select id="pad-kind"><option value="transmitter">RC transmitter (switches don't trigger reset/pause)</option><option value="gamepad">Gamepad</option></select></label>
+            <label>Mixing <select id="pad-mix"><option value="arcade">Arcade: one drive channel + one steer channel</option><option value="tank">Tank: one channel per side (or mixed on the transmitter)</option></select></label>
+            <label>Deadzone <input id="pad-dz" type="range" min="0" max="30" /></label>
+            <p class="hint">Learn: leave the sticks centred and the switches off, press Learn, then move the control as asked.</p>
+            <table class="keys" id="pad-map"></table>
+            <button id="pad-calib">Calibrate</button>
+            <p id="pad-calib-hint" class="hint" hidden>Move every stick, switch and knob to both ends, let the sticks spring back to centre, then press Done.</p>
+            <button id="pad-delete" class="danger">Forget this device</button>
+          </div>
+          <div id="pad-live" class="pad-live"></div>
+        </details>
         <button id="start" class="primary">Start match (Enter)</button>
         <label class="file">Load a .bot file <input id="bot-file" type="file" accept=".bot,.json" multiple /></label>
         <details>
@@ -76,7 +95,8 @@
             <tr><td>This menu</td><td>Start/Options</td><td colspan="2">Esc</td></tr>
           </table>
           <p class="hint">Spinner weapons: Space/Enter toggles, the trigger is a throttle. Arms: hold to lift/swing, release to return.
-            Browsers only show a gamepad after you press one of its buttons.</p>
+            Browsers only show a gamepad after you press one of its buttons. Transmitters and other controllers: set them up under
+            "Controllers &amp; transmitters" above.</p>
         </details>
       </div>
       <div id="hud"></div>
